@@ -8,8 +8,8 @@ COPY public ./public
 COPY vite.config.js tailwind.config.js postcss.config.js ./
 RUN npm run build
 
-# Stage 2: PHP 8.3 + Apache for Laravel 11
-FROM php:8.3-apache
+# Stage 2: PHP 8.4 + Apache for Laravel 11
+FROM php:8.4-apache
 
 # Install system dependencies & PHP extensions required by Laravel, Livewire, DomPDF, MySQL
 RUN apt-get update && apt-get install -y \
