@@ -24,23 +24,26 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-# Run migrations automatically if database is configured
+# Run migrations & initial seed in background so Apache binds port 7860 immediately
 if [ -n "${DB_HOST:-}" ]; then
-    echo "Menjalankan migrasi database..."
-    php artisan migrate --force || echo "Peringatan: migrasi gagal atau database belum siap."
+    (
+        echo "Menjalankan migrasi database di background..."
+        php artisan migrate --force || echo "Peringatan: migrasi gagal atau database belum siap."
 
-    if [ "${AUTO_SEED:-false}" = "true" ]; then
-        USER_COUNT=$(php -r "
-            require 'vendor/autoload.php';
-            \$app = require 'bootstrap/app.php';
-            \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-            try { echo \App\Models\User::count(); } catch (Throwable \$e) { echo -1; }
-        ")
-        if [ "$USER_COUNT" = "0" ]; then
-            echo "Database kosong, menjalankan DatabaseSeeder..."
-            php artisan db:seed --force || true
+        if [ "${AUTO_SEED:-false}" = "true" ]; then
+            USER_COUNT=$(php -r "
+                require 'vendor/autoload.php';
+                \$app = require 'bootstrap/app.php';
+                \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+                try { echo \App\Models\User::count(); } catch (Throwable \$e) { echo -1; }
+            ")
+            if [ "$USER_COUNT" = "0" ]; then
+                echo "Tabel users kosong, menjalankan migrate:fresh --seed..."
+                php artisan migrate:fresh --force --seed || true
+            fi
         fi
-    fi
+        echo "Setup database selesai!"
+    ) &
 fi
 
 exec apache2-foreground
