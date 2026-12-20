@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Struk-Resmi-{{ $pesanan->kode }} - Sembada Coffee &amp; Eatery</title>
+    <style>
+        @page {
+            margin: 15mm 12mm 15mm 12mm;
+        }
+        body {
+            font-family: 'DejaVu Sans', Helvetica, Arial, sans-serif;
+            font-size: 10px;
+            line-height: 1.4;
+            color: #241A14;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .font-bold { font-weight: bold; }
+        .font-mono { font-family: monospace; }
+        .uppercase { text-transform: uppercase; }
+
+        .receipt-card {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 1.5px dashed #A38F80;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+        .brand-title {
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 4px 0 2px 0;
+            color: #1F1510;
+        }
+        .brand-sub {
+            font-size: 8.5px;
+            color: #61554C;
+            margin: 2px 0;
+        }
+
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 9.5px;
+        }
+        .meta-table td {
+            padding: 2.5px 0;
+            vertical-align: top;
+        }
+        .meta-label {
+            color: #70655B;
+            width: 32%;
+        }
+        .meta-value {
+            color: #1F1510;
+            font-weight: 600;
+        }
+
+        .divider {
+            border-top: 1.5px dashed #A38F80;
+            margin: 10px 0;
+        }
+        .divider-solid {
+            border-top: 1.5px solid #241A14;
+            margin: 8px 0;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.5px;
+            margin-bottom: 8px;
+        }
+        .items-table th {
+            text-align: left;
+            padding: 6px 0;
+            border-bottom: 1px solid #D5C9BE;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #61554C;
+        }
+        .items-table td {
+            padding: 5px 0;
+            vertical-align: top;
+        }
+        .item-name {
+            font-weight: bold;
+            color: #1F1510;
+        }
+        .item-variant {
+            font-size: 8.5px;
+            color: #70655B;
+            margin-top: 1px;
+        }
+
+        .totals-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.5px;
+            margin-top: 4px;
+        }
+        .totals-table td {
+            padding: 3px 0;
+        }
+
+        .grand-total {
+            font-size: 13px;
+            font-weight: bold;
+            color: #1F1510;
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border: 1px solid #059669;
+            background-color: #ECFDF5;
+            color: #065F46;
+            font-size: 8.5px;
+            font-weight: bold;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1.5px dashed #A38F80;
+            font-size: 8.5px;
+            color: #70655B;
+        }
+    </style>
+</head>
+<body>
+    @php
+        $logoFile = public_path('assets/images/logo-sembada.png');
+        $logoBase64 = is_file($logoFile) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoFile)) : null;
+    @endphp
+
+    <div class="receipt-card">
+        <!-- Header -->
+        <div class="header">
+            @if($logoBase64)
+                <img src="{{ $logoBase64 }}" alt="Logo" style="width: 44px; height: 44px; border-radius: 50%; display: block; margin: 0 auto 5px auto;">
+            @endif
+            <div class="brand-title">SEMBADA COFFEE &amp; EATERY</div>
+            <div class="brand-sub">{{ pengaturan_situs('alamat_toko') }}</div>
+            <div class="brand-sub">WhatsApp / Concierge: {{ pengaturan_situs('telepon_toko', '+62 822-9919-8848') }}</div>
+            <div class="brand-sub" style="font-weight: bold; margin-top: 4px; letter-spacing: 0.5px;">STRUK TRANSAKSI RESMI</div>
+        </div>
+
+        <!-- Metadata -->
+        <table class="meta-table">
+            <tr>
+                <td class="meta-label">No. Transaksi</td>
+                <td class="meta-value font-mono">#{{ $pesanan->kode }}</td>
+            </tr>
+            <tr>
+                <td class="meta-label">Waktu Transaksi</td>
+                <td class="meta-value">{{ waktu_wib($pesanan->dibuat_pada) }}</td>
+            </tr>
+            <tr>
+                <td class="meta-label">Nama Pelanggan</td>
+                <td class="meta-value">{{ $pesanan->nama_pemesan }}</td>
+            </tr>
+            <tr>
+                <td class="meta-label">Opsi Layanan</td>
+                <td class="meta-value">
+                    {{ $pesanan->jenis_layanan->label() }}
+                    @if($pesanan->meja)
+                        (Meja {{ $pesanan->meja->nomor_meja }})
+                    @endif
+                </td>
+            </tr>
+            <tr>
+                <td class="meta-label">Metode Bayar</td>
+                <td class="meta-value">{{ $pesanan->metode_bayar->label() }}</td>
+            </tr>
+            <tr>
+                <td class="meta-label">Status Pesanan</td>
+                <td class="meta-value">
+                    <span class="status-badge">{{ strtoupper($pesanan->status->label()) }}</span>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Itemized List -->
+        <div class="divider"></div>
+
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th style="width: 60%;">Menu &amp; Porsi</th>
+                    <th class="text-right" style="width: 18%;">Satuan</th>
+                    <th class="text-right" style="width: 22%;">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($pesanan->items as $item)
+                    <tr>
+                        <td>
+                            <div class="item-name">{{ $item->qty }}x {{ $item->nama_produk_snapshot }}</div>
+                            @if($item->nama_varian_snapshot || !empty($item->modifier_snapshot))
+                                <div class="item-variant">
+                                    {{ $item->nama_varian_snapshot }}
+                                    @if(!empty($item->modifier_snapshot))
+                                        &bull; {{ collect($item->modifier_snapshot)->filter()->implode(', ') }}
+                                    @endif
+                                </div>
+                            @endif
+                        </td>
+                        <td class="text-right">{{ format_rupiah($item->harga_satuan) }}</td>
+                        <td class="text-right font-bold">{{ format_rupiah($item->subtotal) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        <div class="divider"></div>
+
+        <!-- Financial Summary -->
+        <table class="totals-table">
+            <tr>
+                <td class="meta-label">Subtotal Menu</td>
+                <td class="text-right font-bold">{{ format_rupiah($pesanan->subtotal) }}</td>
+            </tr>
+            <tr>
+                <td class="meta-label">Pajak PB1 (10%) &amp; Layanan</td>
+                <td class="text-right">{{ format_rupiah($pesanan->pajak + $pesanan->biaya_layanan) }}</td>
+            </tr>
+            @if($pesanan->biaya_pengiriman > 0)
+                <tr>
+                    <td class="meta-label">Ongkos Kirim</td>
+                    <td class="text-right">{{ format_rupiah($pesanan->biaya_pengiriman) }}</td>
+                </tr>
+            @endif
+            @if($pesanan->diskon > 0)
+                <tr>
+                    <td class="meta-label" style="color: #059669;">Diskon Voucher</td>
+                    <td class="text-right font-bold" style="color: #059669;">-{{ format_rupiah($pesanan->diskon) }}</td>
+                </tr>
+            @endif
+            <tr>
+                <td colspan="2"><div class="divider-solid"></div></td>
+            </tr>
+            <tr>
+                <td class="grand-total uppercase">TOTAL PEMBAYARAN</td>
+                <td class="text-right grand-total">{{ format_rupiah($pesanan->total_akhir) }}</td>
+            </tr>
+        </table>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p style="margin: 2px 0; font-weight: bold; color: #1F1510;">TERIMA KASIH ATAS KUNJUNGAN ANDA</p>
+            <p style="margin: 2px 0;">Struk ini merupakan bukti pembayaran sah yang dikeluarkan oleh Sistem Kasir ERP Sembada.</p>
+            <p style="margin: 3px 0; font-family: monospace; font-size: 8px; color: #8A7C72;">Ref: {{ md5($pesanan->kode . '|sembada') }}</p>
+        </div>
+    </div>
+</body>
+</html>

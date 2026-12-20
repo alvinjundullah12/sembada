@@ -1,0 +1,11 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /sembada/
+
+    # Don't touch if already targeting public/
+    RewriteCond %{REQUEST_URI} ^/sembada/public [NC]
+    RewriteRule ^ - [L]
+
+    # Rewrite all other requests to public/
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>

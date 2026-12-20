@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #FAF8F5;
+  --canvas-subtle: #F4EFEA;
+  --canvas-muted: #EAE4DC;
+  
+  --surface: #FFFFFF;
+  --surface-elevated: #F9F7F3;
+  --surface-sunken: #EFE9E1;
+  --surface-dark: #191614;
+
+  --ink-primary: #1C1917;
+  --ink-muted: #68625B;
+  --ink-faint: #9C958C;
+  --ink-inverted: #FAF8F5;
+
+  --border-hairline: rgba(28, 25, 23, 0.08);
+  --border-subtle: rgba(28, 25, 23, 0.12);
+  --border-strong: rgba(28, 25, 23, 0.22);
+
+  --brand-terracotta: #C25E2E;
+  --brand-terracotta-hover: #A94F25;
+  --brand-terracotta-subtle: rgba(194, 94, 46, 0.09);
+
+  --brand-moss: #2D4B39;
+  --brand-moss-subtle: rgba(45, 75, 57, 0.09);
+
+  --brand-gold: #B8860B;
+  --brand-gold-subtle: rgba(184, 134, 11, 0.09);
+}
+
+@layer base {
+  * {
+    border-color: var(--border-hairline);
+  }
+  
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--canvas);
+    color: var(--ink-primary);
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Accessible focus indicators */
+  :focus-visible {
+    outline: 2px solid var(--brand-terracotta);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(28, 25, 23, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(28, 25, 23, 0.28);
+}
+
+/* Selection color */
+::selection {
+  background-color: #F6D8C8;
+  color: #1C1917;
+}
+
+/* Micro-texture or organic noise helper */
+.bg-grain {
+  background-image: radial-gradient(rgba(28, 25, 23, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Tabular figures for stable numbers */
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
