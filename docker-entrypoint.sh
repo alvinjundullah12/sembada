@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 set -e
 
-PORT="${PORT:-10000}"
+PORT="${PORT:-7860}"
 
-# Update Apache to listen on Render's $PORT
-sed -i "s/Listen 80/Listen ${PORT}/g" /etc/apache2/ports.conf
-sed -i "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
+# Update Apache port if different from default 7860
+if [ "$PORT" != "7860" ]; then
+    sed -i "s/Listen 7860/Listen ${PORT}/g" /etc/apache2/ports.conf
+    sed -i "s/<VirtualHost \*:7860>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
+fi
 
 # Ensure writable storage & cache directories
 mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache
-chown -R www-data:www-data storage bootstrap/cache
+if [ "$(id -u)" = "0" ]; then
+    chown -R www-data:www-data storage bootstrap/cache
+fi
 
 # Create storage symlink if missing
 php artisan storage:link || true

@@ -50,10 +50,13 @@ COPY --from=frontend /app/public/build ./public/build
 # Install PHP dependencies (production)
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
-# Configure Apache DocumentRoot to /var/www/html/public
+# Configure Apache DocumentRoot to /var/www/html/public and default port 7860 (Hugging Face Spaces compatible)
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+ENV PORT=7860
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
-    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
+    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
+    && sed -i 's/Listen 80/Listen 7860/g' /etc/apache2/ports.conf \
+    && sed -i 's/<VirtualHost \*:80>/<VirtualHost *:7860>/g' /etc/apache2/sites-available/000-default.conf
 
 # PHP production defaults (upload size & memory for DomPDF/Livewire)
 RUN { \
@@ -62,12 +65,12 @@ RUN { \
     echo "memory_limit=256M"; \
     } > /usr/local/etc/php/conf.d/sembada.ini
 
-# Copy and prepare entrypoint
+# Copy and prepare entrypoint (writable for both root and non-root UID 1000 containers)
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache /var/run/apache2 /var/lock/apache2 /var/log/apache2 \
+    && chmod -R 777 storage bootstrap/cache /var/run/apache2 /var/lock/apache2 /var/log/apache2 /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf
 
-EXPOSE 10000
+EXPOSE 7860
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
