@@ -1,0 +1,10 @@
+.git
+node_modules
+vendor
+scratch
+tests
+.env
+.env.*
+!.env.example
+composer.phar
+*.log

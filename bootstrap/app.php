@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectTo(
             guests: '/masuk',
             users: fn () => auth()->user()?->adalahAdminAtauKasir() ? route('admin.dashboard') : route('beranda')
