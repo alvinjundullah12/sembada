@@ -7,7 +7,9 @@ namespace App\Livewire\Pelanggan;
 use App\Models\ItemKeranjang;
 use App\Models\Keranjang;
 use App\Models\Produk;
+use App\Models\Ulasan;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -70,6 +72,19 @@ class ModalDetailProduk extends Component
         $galeri = $this->galeriFoto;
 
         return $galeri[$this->galeriIndex] ?? $galeri[0];
+    }
+
+    public function getUlasanProdukProperty(): Collection
+    {
+        if ($this->produk === null) {
+            return collect();
+        }
+
+        return Ulasan::with('user')
+            ->where('produk_id', $this->produk->id)
+            ->latest()
+            ->take(10)
+            ->get();
     }
 
     public function tutupModal(): void

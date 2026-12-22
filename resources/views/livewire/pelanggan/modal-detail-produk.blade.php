@@ -39,8 +39,8 @@
                             <!-- Floating Glass Rating Pill -->
                             <div class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-[#1F140E] text-xs font-bold shadow-md">
                                 <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                <span>{{ number_format((float) ($produk->rating_rata ?: 4.9), 1) }}</span>
-                                <span class="text-[#9E9185] font-medium">&middot; {{ $produk->jumlah_ulasan ?: 120 }} ulasan</span>
+                                <span>{{ ($produk->jumlah_ulasan ?? 0) > 0 ? number_format((float) $produk->rating_rata, 1) : 'Baru' }}</span>
+                                <span class="text-[#9E9185] font-medium">&middot; {{ (int) ($produk->jumlah_ulasan ?? 0) }} ulasan</span>
                             </div>
                         </div>
 
@@ -187,6 +187,57 @@
                                         class="w-full rounded-xl border border-transparent bg-[#F7F3ED] focus:bg-white focus:border-[#8C5A3C]/50 px-4 py-2.5 text-xs text-[#1F1A16] placeholder-[#9E9389] focus:outline-none transition"
                                     >
                                 </div>
+                            </div>
+
+                            <!-- Ulasan & Komentar Pelanggan -->
+                            <div class="pt-3 border-t border-[#F0E9DF] space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#786B5E]">
+                                        Ulasan Pelanggan ({{ (int) ($produk->jumlah_ulasan ?? 0) }})
+                                    </h3>
+                                    @if(($produk->jumlah_ulasan ?? 0) > 0)
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#1F140E]">
+                                            <span class="text-[#D99B26]">★</span>
+                                            <span>{{ number_format((float) $produk->rating_rata, 1) }} / 5.0</span>
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if($this->ulasanProduk->isNotEmpty())
+                                    <div class="max-h-44 overflow-y-auto pr-1 space-y-2">
+                                        @foreach($this->ulasanProduk as $ulasan)
+                                            @php
+                                                $namaPengulas = $ulasan->user?->name ?? 'Pelanggan Sembada';
+                                                $inisial = collect(explode(' ', trim($namaPengulas)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') ?: 'PS';
+                                            @endphp
+                                            <div class="rounded-xl bg-[#FAF7F2] border border-[#EFEAE2] p-3 space-y-1.5">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <div class="flex items-center gap-2 min-w-0">
+                                                        <div class="w-6 h-6 rounded-full bg-[#3B281D] text-[#EAD8C7] flex items-center justify-center text-[10px] font-bold shrink-0">
+                                                            {{ $inisial }}
+                                                        </div>
+                                                        <span class="text-xs font-bold text-[#1F140E] truncate">{{ $namaPengulas }}</span>
+                                                    </div>
+                                                    <div class="flex items-center gap-0.5 text-[11px] shrink-0" aria-label="Rating {{ $ulasan->rating }} dari 5">
+                                                        @for($b = 1; $b <= 5; $b++)
+                                                            <span class="{{ $b <= $ulasan->rating ? 'text-[#D99B26]' : 'text-[#DED6CC]' }}">★</span>
+                                                        @endfor
+                                                    </div>
+                                                </div>
+                                                <p class="text-[11px] text-[#4A423B] leading-relaxed">
+                                                    &ldquo;{{ $ulasan->komentar }}&rdquo;
+                                                </p>
+                                                <span class="block text-[10px] text-[#9E9185]">
+                                                    {{ $ulasan->created_at?->diffForHumans() }}
+                                                </span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-[11px] text-[#8C7A6B] bg-[#FAF7F2] border border-[#EFEAE2] rounded-xl px-3.5 py-2.5">
+                                        Belum ada ulasan tertulis untuk menu ini. Jadilah yang pertama memberi ulasan setelah pesanan selesai!
+                                    </p>
+                                @endif
                             </div>
                         </div>
 
