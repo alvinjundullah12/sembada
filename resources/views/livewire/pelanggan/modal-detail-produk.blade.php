@@ -36,12 +36,20 @@
                             >
                             <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent pointer-events-none"></div>
 
-                            <!-- Floating Glass Rating Pill -->
-                            <div class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-[#1F140E] text-xs font-bold shadow-md">
-                                <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            <!-- Floating Glass Rating Pill (Clickable to toggle reviews) -->
+                            <button
+                                type="button"
+                                wire:click="$toggle('lihatUlasan')"
+                                title="{{ $lihatUlasan ? 'Kembali ke form pemesanan' : 'Klik untuk lihat komentar pelanggan' }}"
+                                class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md text-xs font-bold shadow-md transition-all duration-150 cursor-pointer {{ $lihatUlasan ? 'bg-[#1F140E] text-white ring-2 ring-white/70' : 'bg-white/92 hover:bg-white text-[#1F140E] hover:scale-[1.03]' }}"
+                            >
+                                <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                 <span>{{ ($produk->jumlah_ulasan ?? 0) > 0 ? number_format((float) $produk->rating_rata, 1) : 'Baru' }}</span>
-                                <span class="text-[#9E9185] font-medium">&middot; {{ (int) ($produk->jumlah_ulasan ?? 0) }} ulasan</span>
-                            </div>
+                                <span class="{{ $lihatUlasan ? 'text-white/80' : 'text-[#9E9185]' }} font-medium">&middot; {{ (int) ($produk->jumlah_ulasan ?? 0) }} ulasan</span>
+                                <span class="text-[10px] font-semibold {{ $lihatUlasan ? 'text-[#EAD8C7]' : 'text-[#8C5A3C]' }} ml-0.5">
+                                    {{ $lihatUlasan ? '✕' : '›' }}
+                                </span>
+                            </button>
                         </div>
 
                         <!-- 4 Clickable Gallery Thumbnails -->
@@ -84,6 +92,7 @@
 
                             <div class="h-px bg-[#F0E9DF]"></div>
 
+                            @if(!$lihatUlasan)
                             <!-- 1-Click Tactile Customizer Controls -->
                             <div class="space-y-4 text-[#1F1A16]">
                                 <!-- Grind Size (when applicable) -->
@@ -188,29 +197,38 @@
                                     >
                                 </div>
                             </div>
-
-                            <!-- Ulasan & Komentar Pelanggan -->
-                            <div class="pt-3 border-t border-[#F0E9DF] space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#786B5E]">
-                                        Ulasan Pelanggan ({{ (int) ($produk->jumlah_ulasan ?? 0) }})
-                                    </h3>
-                                    @if(($produk->jumlah_ulasan ?? 0) > 0)
-                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#1F140E]">
-                                            <span class="text-[#D99B26]">★</span>
-                                            <span>{{ number_format((float) $produk->rating_rata, 1) }} / 5.0</span>
-                                        </span>
-                                    @endif
+                            @else
+                            <!-- Panel Ulasan Pelanggan (Muncul saat badge rating diklik) -->
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-xs font-bold uppercase tracking-wider text-[#1F140E]">
+                                            Ulasan Pelanggan ({{ (int) ($produk->jumlah_ulasan ?? 0) }})
+                                        </h3>
+                                        @if(($produk->jumlah_ulasan ?? 0) > 0)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF6F0] border border-[#EADBCC] text-[11px] font-bold text-[#1F140E]">
+                                                <span class="text-[#D99B26]">★</span>
+                                                <span>{{ number_format((float) $produk->rating_rata, 1) }}</span>
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <button
+                                        type="button"
+                                        wire:click="$set('lihatUlasan', false)"
+                                        class="inline-flex items-center gap-1 text-[11px] font-bold text-[#8C5A3C] hover:text-[#1F140E] transition cursor-pointer"
+                                    >
+                                        <span>&larr; Kembali Pesan</span>
+                                    </button>
                                 </div>
 
                                 @if($this->ulasanProduk->isNotEmpty())
-                                    <div class="max-h-44 overflow-y-auto pr-1 space-y-2">
+                                    <div class="max-h-64 overflow-y-auto pr-1 space-y-2.5">
                                         @foreach($this->ulasanProduk as $ulasan)
                                             @php
                                                 $namaPengulas = $ulasan->user?->name ?? 'Pelanggan Sembada';
                                                 $inisial = collect(explode(' ', trim($namaPengulas)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') ?: 'PS';
                                             @endphp
-                                            <div class="rounded-xl bg-[#FAF7F2] border border-[#EFEAE2] p-3 space-y-1.5">
+                                            <div class="rounded-xl bg-[#FAF7F2] border border-[#EFEAE2] p-3.5 space-y-1.5">
                                                 <div class="flex items-center justify-between gap-2">
                                                     <div class="flex items-center gap-2 min-w-0">
                                                         <div class="w-6 h-6 rounded-full bg-[#3B281D] text-[#EAD8C7] flex items-center justify-center text-[10px] font-bold shrink-0">
@@ -224,7 +242,7 @@
                                                         @endfor
                                                     </div>
                                                 </div>
-                                                <p class="text-[11px] text-[#4A423B] leading-relaxed">
+                                                <p class="text-xs text-[#4A423B] leading-relaxed">
                                                     &ldquo;{{ $ulasan->komentar }}&rdquo;
                                                 </p>
                                                 <span class="block text-[10px] text-[#9E9185]">
@@ -234,11 +252,12 @@
                                         @endforeach
                                     </div>
                                 @else
-                                    <p class="text-[11px] text-[#8C7A6B] bg-[#FAF7F2] border border-[#EFEAE2] rounded-xl px-3.5 py-2.5">
+                                    <div class="text-xs text-[#8C7A6B] bg-[#FAF7F2] border border-[#EFEAE2] rounded-xl p-4 text-center">
                                         Belum ada ulasan tertulis untuk menu ini. Jadilah yang pertama memberi ulasan setelah pesanan selesai!
-                                    </p>
+                                    </div>
                                 @endif
                             </div>
+                            @endif
                         </div>
 
                         <!-- Bottom Counter & Modern Espresso CTA -->

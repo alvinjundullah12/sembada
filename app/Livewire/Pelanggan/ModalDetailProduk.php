@@ -16,6 +16,7 @@ use Livewire\Component;
 class ModalDetailProduk extends Component
 {
     public bool $terbuka = false;
+    public bool $lihatUlasan = false;
     public ?Produk $produk = null;
     public int $galeriIndex = 0;
     public ?string $varianId = null;
@@ -43,6 +44,7 @@ class ModalDetailProduk extends Component
         $this->takaranEs = 'Normal Ice';
         $this->takaranGula = 'Normal Aren';
         $this->catatanItem = '';
+        $this->lihatUlasan = false;
         $this->terbuka = true;
     }
 

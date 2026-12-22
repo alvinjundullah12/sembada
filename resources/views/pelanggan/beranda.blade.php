@@ -1026,101 +1026,68 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-                @if(isset($ulasanTerbaru) && $ulasanTerbaru->isNotEmpty())
-                    @foreach($ulasanTerbaru as $idx => $ulasan)
-                        @php
-                            $namaPengulas = $ulasan->user?->name ?? 'Sahabat Sembada';
-                            $inisial = collect(explode(' ', trim($namaPengulas)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') ?: 'SS';
-                            $avatarBg = ['bg-[#3B281D] text-[#EAD8C7]', 'bg-[#8C5A3C] text-white', 'bg-[#2B1F17] text-[#EAD8C7]'][$idx % 3];
-                        @endphp
-                        <div class="reveal-on-scroll luxury-card-hover bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 border border-[#EBE4D8] shadow-[0_8px_30px_rgba(26,17,11,0.025)] flex flex-col justify-between group" style="transition-delay: {{ $idx * 110 }}ms;">
-                            <div>
-                                <div class="flex items-center gap-1 mb-4 transition-transform duration-300 group-hover:scale-105 origin-left" aria-label="Rating {{ $ulasan->rating }} dari 5 bintang">
-                                    @for($b = 1; $b <= 5; $b++)
-                                        <span class="{{ $b <= $ulasan->rating ? 'text-[#D99B26]' : 'text-[#DED6CC]' }}">★</span>
-                                    @endfor
-                                </div>
-                                <p class="text-xs sm:text-[13px] text-[#423932] leading-relaxed mb-6 font-normal italic">
-                                    &ldquo;{{ $ulasan->komentar }}&rdquo;
-                                </p>
-                            </div>
-                            <div class="flex items-center gap-3 pt-5 border-t border-[#F3ECE3]">
-                                <div class="w-10 h-10 rounded-full {{ $avatarBg }} flex items-center justify-center font-bold text-xs uppercase shrink-0">
-                                    {{ $inisial }}
-                                </div>
-                                <div class="min-w-0">
-                                    <h4 class="font-bold text-xs text-[#1B140F] truncate">{{ $namaPengulas }}</h4>
-                                    <span class="block text-[11px] text-[#8C7A6B] truncate">
-                                        {{ $ulasan->produk?->nama ?? 'Menu Sembada' }} &middot; {{ $ulasan->created_at?->diffForHumans() }}
-                                    </span>
-                                </div>
-                            </div>
+                <!-- Testimonial 1 -->
+                <div class="reveal-on-scroll luxury-card-hover bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 border border-[#EBE4D8] shadow-[0_8px_30px_rgba(26,17,11,0.025)] flex flex-col justify-between group" style="transition-delay: 0ms;">
+                    <div>
+                        <div class="flex items-center gap-1 text-[#D99B26] mb-4 transition-transform duration-300 group-hover:scale-105 origin-left" aria-label="Rating 5 dari 5 bintang">
+                            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
                         </div>
-                    @endforeach
-                @else
-                    <!-- Testimonial 1 (Fallback) -->
-                    <div class="reveal-on-scroll luxury-card-hover bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 border border-[#EBE4D8] shadow-[0_8px_30px_rgba(26,17,11,0.025)] flex flex-col justify-between group" style="transition-delay: 0ms;">
+                        <p class="text-xs sm:text-[13px] text-[#423932] leading-relaxed mb-6 font-normal italic">
+                            &ldquo;Rasa Kopi Susu Sembada bener-bener khas, gula arennya pas gak bikin eneg. Tempat langganan mampir sore-sore sepulang kerja buat santai sejenak.&rdquo;
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 pt-5 border-t border-[#F3ECE3]">
+                        <div class="w-10 h-10 rounded-full bg-[#3B281D] text-[#EAD8C7] flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                            AJ
+                        </div>
                         <div>
-                            <div class="flex items-center gap-1 text-[#D99B26] mb-4 transition-transform duration-300 group-hover:scale-105 origin-left" aria-label="Rating 5 dari 5 bintang">
-                                <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-                            </div>
-                            <p class="text-xs sm:text-[13px] text-[#423932] leading-relaxed mb-6 font-normal italic">
-                                &ldquo;Rasa Kopi Susu Sembada bener-bener khas, gula arennya pas gak bikin eneg. Tempat langganan mampir sore-sore sepulang kerja buat santai sejenak.&rdquo;
-                            </p>
-                        </div>
-                        <div class="flex items-center gap-3 pt-5 border-t border-[#F3ECE3]">
-                            <div class="w-10 h-10 rounded-full bg-[#3B281D] text-[#EAD8C7] flex items-center justify-center font-bold text-xs uppercase shrink-0">
-                                AJ
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-xs text-[#1B140F]">Ami Junior</h4>
-                                <span class="text-[11px] text-[#8C7A6B]">Pecinta Kopi · Jakarta Selatan</span>
-                            </div>
+                            <h4 class="font-bold text-xs text-[#1B140F]">Ami Junior</h4>
+                            <span class="text-[11px] text-[#8C7A6B]">Pecinta Kopi · Jakarta Selatan</span>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Testimonial 2 (Fallback) -->
-                    <div class="reveal-on-scroll luxury-card-hover bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 border border-[#EBE4D8] shadow-[0_8px_30px_rgba(26,17,11,0.025)] flex flex-col justify-between group" style="transition-delay: 110ms;">
-                        <div>
-                            <div class="flex items-center gap-1 text-[#D99B26] mb-4 transition-transform duration-300 group-hover:scale-105 origin-left" aria-label="Rating 5 dari 5 bintang">
-                                <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-                            </div>
-                            <p class="text-xs sm:text-[13px] text-[#423932] leading-relaxed mb-6 font-normal italic">
-                                &ldquo;Makanan dan minumannya murah dan enak. Nyobain racikan signature dan matchanya pas pertama kali masuk ke mulut flavor-nya pecah banget, bener-bener sedap!&rdquo;
-                            </p>
+                <!-- Testimonial 2 -->
+                <div class="reveal-on-scroll luxury-card-hover bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 border border-[#EBE4D8] shadow-[0_8px_30px_rgba(26,17,11,0.025)] flex flex-col justify-between group" style="transition-delay: 110ms;">
+                    <div>
+                        <div class="flex items-center gap-1 text-[#D99B26] mb-4 transition-transform duration-300 group-hover:scale-105 origin-left" aria-label="Rating 5 dari 5 bintang">
+                            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
                         </div>
-                        <div class="flex items-center gap-3 pt-5 border-t border-[#F3ECE3]">
-                            <div class="w-10 h-10 rounded-full bg-[#8C5A3C] text-white flex items-center justify-center font-bold text-xs uppercase shrink-0">
-                                HM
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-xs text-[#1B140F]">Hanif Hasyimawan M.</h4>
-                                <span class="text-[11px] text-[#8C7A6B]">Coffee Enthusiast · Member VIP</span>
-                            </div>
+                        <p class="text-xs sm:text-[13px] text-[#423932] leading-relaxed mb-6 font-normal italic">
+                            &ldquo;Makanan dan minumannya murah dan enak. Nyobain racikan signature dan matchanya pas pertama kali masuk ke mulut flavor-nya pecah banget, bener-bener sedap!&rdquo;
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 pt-5 border-t border-[#F3ECE3]">
+                        <div class="w-10 h-10 rounded-full bg-[#8C5A3C] text-white flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                            HM
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-xs text-[#1B140F]">Hanif Hasyimawan M.</h4>
+                            <span class="text-[11px] text-[#8C7A6B]">Coffee Enthusiast · Member VIP</span>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Testimonial 3 (Fallback) -->
-                    <div class="reveal-on-scroll luxury-card-hover bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 border border-[#EBE4D8] shadow-[0_8px_30px_rgba(26,17,11,0.025)] flex flex-col justify-between group" style="transition-delay: 220ms;">
-                        <div>
-                            <div class="flex items-center gap-1 text-[#D99B26] mb-4 transition-transform duration-300 group-hover:scale-105 origin-left" aria-label="Rating 5 dari 5 bintang">
-                                <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-                            </div>
-                            <p class="text-xs sm:text-[13px] text-[#423932] leading-relaxed mb-6 font-normal italic">
-                                &ldquo;Gak tau lagi, waktu nyoba coffee shop ini langsung klop banget sama beans-nya. Pelayanannya super ramah dan barista edukatif banget saat kita tanya profil kopi.&rdquo;
-                            </p>
+                <!-- Testimonial 3 -->
+                <div class="reveal-on-scroll luxury-card-hover bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 border border-[#EBE4D8] shadow-[0_8px_30px_rgba(26,17,11,0.025)] flex flex-col justify-between group" style="transition-delay: 220ms;">
+                    <div>
+                        <div class="flex items-center gap-1 text-[#D99B26] mb-4 transition-transform duration-300 group-hover:scale-105 origin-left" aria-label="Rating 5 dari 5 bintang">
+                            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
                         </div>
-                        <div class="flex items-center gap-3 pt-5 border-t border-[#F3ECE3]">
-                            <div class="w-10 h-10 rounded-full bg-[#2B1F17] text-[#EAD8C7] flex items-center justify-center font-bold text-xs uppercase shrink-0">
-                                RJ
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-xs text-[#1B140F]">Rina Jlynt16</h4>
-                                <span class="text-[11px] text-[#8C7A6B]">Freelance Designer · WFC Regular</span>
-                            </div>
+                        <p class="text-xs sm:text-[13px] text-[#423932] leading-relaxed mb-6 font-normal italic">
+                            &ldquo;Gak tau lagi, waktu nyoba coffee shop ini langsung klop banget sama beans-nya. Pelayanannya super ramah dan barista edukatif banget saat kita tanya profil kopi.&rdquo;
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 pt-5 border-t border-[#F3ECE3]">
+                        <div class="w-10 h-10 rounded-full bg-[#2B1F17] text-[#EAD8C7] flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                            RJ
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-xs text-[#1B140F]">Rina Jlynt16</h4>
+                            <span class="text-[11px] text-[#8C7A6B]">Freelance Designer · WFC Regular</span>
                         </div>
                     </div>
-                @endif
+                </div>
             </div>
         </div>
     </section>
